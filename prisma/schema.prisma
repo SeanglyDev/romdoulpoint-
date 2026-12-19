@@ -1,0 +1,88 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model email_otps {
+  id         BigInt      @id @default(autoincrement())
+  email      String      @db.VarChar(255)
+  code_hash  String      @db.VarChar(255)
+  expires_at DateTime    @db.Timestamptz(6)
+  used_at    DateTime?   @db.Timestamptz(6)
+  attempts   Int         @default(0) @db.SmallInt
+  created_at DateTime    @default(now()) @db.Timestamptz(6)
+  purpose    otp_purpose @default(register)
+  payload    Json?
+
+  @@index([expires_at], map: "email_otps_expires_idx")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model point_transactions {
+  id                                        BigInt    @id @default(autoincrement())
+  user_id                                   BigInt
+  admin_id                                  BigInt
+  type                                      txn_type
+  cups                                      Int
+  points                                    Int
+  note                                      String?   @db.VarChar(255)
+  voided_at                                 DateTime? @db.Timestamptz(6)
+  voided_by                                 BigInt?
+  void_reason                               String?   @db.VarChar(255)
+  created_at                                DateTime  @default(now()) @db.Timestamptz(6)
+  users_point_transactions_admin_idTousers  users     @relation("point_transactions_admin_idTousers", fields: [admin_id], references: [id], onUpdate: NoAction)
+  users_point_transactions_user_idTousers   users     @relation("point_transactions_user_idTousers", fields: [user_id], references: [id], onUpdate: NoAction)
+  users_point_transactions_voided_byTousers users?    @relation("point_transactions_voided_byTousers", fields: [voided_by], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([user_id, points], map: "pt_active_idx", where: raw("(voided_at IS NULL)"))
+  @@index([admin_id], map: "pt_admin_idx")
+  @@index([created_at(sort: Desc)], map: "pt_created_idx")
+  @@index([user_id, created_at(sort: Desc)], map: "pt_user_created_idx")
+  @@index([voided_by], map: "pt_voided_by_idx", where: raw("(voided_by IS NOT NULL)"))
+}
+
+model settings {
+  key        String   @id @db.VarChar(60)
+  value      String   @db.VarChar(255)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model users {
+  id                                                     BigInt               @id @default(autoincrement())
+  member_code                                            String               @unique @default(dbgenerated("('M-'::text || lpad((nextval('member_code_seq'::regclass))::text, 4, '0'::text))")) @db.VarChar(20)
+  name                                                   String               @db.VarChar(120)
+  email                                                  String               @db.VarChar(255)
+  phone                                                  String?              @unique(map: "users_phone_uq", where: raw("(phone IS NOT NULL)")) @db.VarChar(20)
+  role                                                   user_role            @default(customer)
+  created_at                                             DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at                                             DateTime             @default(now()) @db.Timestamptz(6)
+  password_hash                                          String?              @db.VarChar(255)
+  session_version                                        Int                  @default(0)
+  failed_login_attempts                                  Int                  @default(0) @db.SmallInt
+  locked_until                                           DateTime?            @db.Timestamptz(6)
+  point_transactions_point_transactions_admin_idTousers  point_transactions[] @relation("point_transactions_admin_idTousers")
+  point_transactions_point_transactions_user_idTousers   point_transactions[] @relation("point_transactions_user_idTousers")
+  point_transactions_point_transactions_voided_byTousers point_transactions[] @relation("point_transactions_voided_byTousers")
+}
+
+enum otp_purpose {
+  register
+  reset
+}
+
+enum txn_type {
+  earn
+  redeem
+}
+
+enum user_role {
+  admin
+  customer
+}
