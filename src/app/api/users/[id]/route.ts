@@ -4,7 +4,7 @@ import { getSession } from "@/lib/session";
 
 const UpdateUser = z.object({
   name: z.string().trim().min(1).max(120).optional(),
-  phone: z.string().trim().max(20).nullable().optional(),
+  phone: z.string().trim().min(1).max(20).optional(),
   email: z.email().trim().toLowerCase().optional(),
   role: z.enum(["admin", "customer"]).optional(),
 }).strict().refine((data) => Object.keys(data).length > 0);

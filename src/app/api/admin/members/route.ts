@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/guard";
 import { normalizePhone } from "@/lib/phone";
 import { handle, json } from "@/lib/http";
 
-type Row = { id: bigint; member_code: string; name: string; email: string; phone: string | null };
+type Row = { id: bigint; member_code: string; name: string; email: string | null; phone: string | null };
 
 export async function GET(req: Request) {
   try {
