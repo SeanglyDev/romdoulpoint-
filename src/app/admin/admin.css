@@ -1,0 +1,20 @@
+.admin{--bg:#F3F3F9;--card:#FFFFFF;--ink:#1B1E4B;--muted:#5E6190;--line:#E6E6F0;--primary:#2D3170;--on-primary:#FFFFFF;--accent:#E8A920;--soft:#E9E9F8;--seg1:#C7C8EE;--ok:#1E7A3E;--warn:#9A6200;--bad:#B3261E;background:var(--bg);color:var(--ink);min-height:100vh}
+.admin.dark{--bg:#0E0F1F;--card:#171936;--ink:#F1F1FA;--muted:#A9ABD0;--line:#272A55;--primary:#5B5FD6;--soft:#23264F;--seg1:#3E4290;--ok:#5FD08A;--warn:#F0B84A;--bad:#FF8A80}
+.admin a:focus-visible,.admin button:focus-visible,.admin input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.a-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.a-muted{color:var(--muted)}
+.a-ok{color:var(--ok)}.a-warn{color:var(--warn)}.a-bad{color:var(--bad)}
+.a-btn{height:44px;padding:0 18px;border-radius:10px;background:var(--primary);color:var(--on-primary);font-weight:600;border:1px solid var(--primary);cursor:pointer}
+.a-btn:hover{filter:brightness(1.08)}
+.a-btn:disabled{opacity:.55;cursor:not-allowed}
+.a-btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.a-input{height:44px;width:100%;border-radius:10px;border:1px solid var(--line);background:var(--field,var(--card));color:var(--ink);padding:0 14px;font:inherit}
+.a-iconbtn{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.a-avatar{border-radius:50%;display:inline-grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.a-nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+.a-nav:hover{background:var(--soft)}
+.a-nav-active,.a-nav-active:hover{background:var(--primary);color:var(--on-primary)}
+.a-icon{width:44px;height:44px;border-radius:999px;background:var(--soft);color:var(--primary);display:grid;place-items:center;flex:none}
+.a-icon-accent{background:#FBF0D3;color:#9A6200}
+.admin.dark .a-icon-accent{background:#3A3216;color:var(--accent)}
+.a-dot{width:10px;height:10px;border-radius:50%;display:inline-block}

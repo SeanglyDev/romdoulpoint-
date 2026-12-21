@@ -5,7 +5,7 @@ import { createSession } from "@/lib/session";
 import { normalizePhone } from "@/lib/phone";
 import { handle, json, readJson } from "@/lib/http";
 
-const Body = z.object({ phone: z.string(), password: z.string().min(1).max(72) });
+const Body = z.object({ phone: z.string(), password: z.string().min(1).max(72), remember: z.boolean().optional() });
 const WRONG_CREDENTIALS = { error: "Wrong phone number or password" };
 
 export async function POST(req: Request) {
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     }
 
     await prisma.users.update({ where: { id: user.id }, data: { failed_login_attempts: 0, locked_until: null } });
-    await createSession(user.id, user.role, user.session_version);
+    await createSession(user.id, user.role, user.session_version, parsed.data.remember ?? true);
     return json({ ok: true, role: user.role });
   } catch (e) {
     return handle(e);

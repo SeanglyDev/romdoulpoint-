@@ -1,0 +1,1 @@
+export const DAILY_CUPS_GOAL = 100;

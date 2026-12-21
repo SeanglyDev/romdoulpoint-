@@ -45,6 +45,7 @@ model point_transactions {
   @@index([created_at(sort: Desc)], map: "pt_created_idx")
   @@index([user_id, created_at(sort: Desc)], map: "pt_user_created_idx")
   @@index([voided_by], map: "pt_voided_by_idx", where: raw("(voided_by IS NOT NULL)"))
+  @@index([created_at(sort: Desc), user_id, type, cups, points], map: "pt_active_created_idx", where: raw("(voided_at IS NULL)"))
 }
 
 model settings {
@@ -67,9 +68,13 @@ model users {
   session_version                                        Int                  @default(0)
   failed_login_attempts                                  Int                  @default(0) @db.SmallInt
   locked_until                                           DateTime?            @db.Timestamptz(6)
+  points_balance                                         Int                  @default(0)
+  last_visit_at                                          DateTime?            @db.Timestamptz(6)
   point_transactions_point_transactions_admin_idTousers  point_transactions[] @relation("point_transactions_admin_idTousers")
   point_transactions_point_transactions_user_idTousers   point_transactions[] @relation("point_transactions_user_idTousers")
   point_transactions_point_transactions_voided_byTousers point_transactions[] @relation("point_transactions_voided_byTousers")
+
+  @@index([points_balance(sort: Desc), id], map: "users_balance_idx", where: raw("(role = 'customer'::user_role)"))
 }
 
 enum otp_purpose {

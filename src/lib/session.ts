@@ -9,7 +9,7 @@ const SESSION_DAYS: Record<Role, number> = { admin: 3, customer: 30 };
 
 const secret = () => new TextEncoder().encode(process.env.SESSION_SECRET);
 
-export async function createSession(uid: bigint, role: Role, ver: number) {
+export async function createSession(uid: bigint, role: Role, ver: number, persist = true) {
   const days = SESSION_DAYS[role];
   const token = await new SignJWT({ role, ver })
     .setProtectedHeader({ alg: "HS256" })
@@ -21,7 +21,7 @@ export async function createSession(uid: bigint, role: Role, ver: number) {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * days,
+    ...(persist ? { maxAge: 60 * 60 * 24 * days } : {}), // no maxAge = ends when the browser closes
   });
 }
 
